@@ -6,13 +6,12 @@ import {
   Upload,
   CheckCircle2,
   AlertCircle,
-  FileText,
-  ArrowLeftRight,
   Plus,
   Trash2,
 } from 'lucide-react';
-import { ResponsivaPayload, Asset } from '../types';
+import { ResponsivaPayload } from '../types';
 import { api } from '../api';
+import { getOptibeltCompany } from '../utils/company';
 
 interface ResponsivaModalProps {
   userId: string;
@@ -166,6 +165,8 @@ export const ResponsivaModal: React.FC<ResponsivaModalProps> = ({
   const month = monthNames[today.getMonth()];
   const year = today.getFullYear();
 
+  const company = getOptibeltCompany(data?.employee.location);
+
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto print:static print:inset-auto print:bg-white print:p-0 print:block print:overflow-visible">
       <div className="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl max-h-[94vh] flex flex-col my-auto overflow-hidden animate-in fade-in duration-200 print:max-w-none print:max-h-none print:w-full print:border-0 print:shadow-none print:rounded-none print:overflow-visible print:block">
@@ -173,10 +174,10 @@ export const ResponsivaModal: React.FC<ResponsivaModalProps> = ({
         <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 print:hidden">
           <div>
             <h3 className="text-sm font-bold text-slate-900">
-              Formato de Responsiva — Optibelt de México S. de R.L. de C.V.
+              Formato de Responsiva — {company.legalName}
             </h3>
             <p className="text-xs text-slate-500">
-              Colaborador: <strong>{data?.employee.full_name}</strong> ({data?.employee.employee_code})
+              Colaborador: <strong>{data?.employee.full_name}</strong> ({data?.employee.employee_code}) • Sede: <strong>{company.siteCode}</strong>
             </p>
           </div>
 
@@ -232,273 +233,330 @@ export const ResponsivaModal: React.FC<ResponsivaModalProps> = ({
           {data && (
             <div
               id="printable-content"
-              className="bg-white max-w-[816px] w-full mx-auto min-h-[1056px] p-10 sm:p-12 border border-slate-300 rounded-sm font-serif text-slate-900 leading-relaxed shadow-md text-sm flex flex-col justify-between print:max-w-none print:min-h-[250mm] print:p-0 print:border-0 print:shadow-none print:rounded-none"
+              className="bg-white max-w-[816px] w-full mx-auto min-h-[1040px] p-10 sm:p-11 border border-slate-300 border-t-4 border-t-slate-900 rounded-sm font-sans text-slate-900 leading-relaxed shadow-md text-xs sm:text-[13px] flex flex-col justify-between print:max-w-none print:min-h-[250mm] print:p-0 print:border-0 print:border-t-4 print:border-t-slate-900 print:shadow-none print:rounded-none"
             >
               <div>
-                {/* Membrete Oficial Optibelt */}
-                <div className="flex items-center justify-between gap-4 border-b-2 border-slate-800 pb-4 mb-6">
-                  <img
-                    src="/optibelt-logo.webp"
-                    alt="Optibelt"
-                    className="h-12 w-auto object-contain"
-                  />
-                  <div className="text-right font-sans">
-                    <div className="text-xs font-extrabold uppercase tracking-wider text-slate-900">
-                      Optibelt de México S. de R.L. de C.V.
+                {/* Membrete Empresarial Oficial */}
+                <div className="flex items-start justify-between gap-4 border-b-2 border-slate-900 pb-4 mb-5 pt-2 print:pt-3">
+                  <div className="flex items-center gap-3">
+                    <img
+                      src="/optibelt-logo.webp"
+                      alt="Optibelt"
+                      className="h-11 w-auto object-contain"
+                    />
+                  </div>
+                  <div className="text-right">
+                    <div className="font-doc-title text-lg sm:text-xl uppercase text-slate-900 leading-tight">
+                      {company.legalName}
                     </div>
-                    <div className="text-[11px] text-slate-500 font-medium">
-                      Control de Activos de TI
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 mt-0.5">
+                      Departamento de Tecnologías de la Información (TI) • {company.plantLabel}
                     </div>
-                    <div className="text-xs text-slate-700 mt-1">
-                      San Juan del Río, Qro., a <strong>{day}</strong> de <strong>{month}</strong> del <strong>{year}</strong>
+                    <div className="text-[11px] text-slate-700 mt-1">
+                      San Juan del Río, Qro., a <strong>{day}</strong> de <strong>{month}</strong> de <strong>{year}</strong>
                     </div>
                   </div>
                 </div>
 
-              {/* ============================================================== */}
-              {/* FORMATO 1: RESPONSIVA DEL EQUIPO DE TRABAJO (ASIGNACIÓN)       */}
-              {/* ============================================================== */}
-              {formatType === 'ASIGNACION' ? (
-                <>
-                  <div className="text-center font-bold text-base uppercase tracking-wider mb-6">
-                    RESPONSIVA DEL EQUIPO DE TRABAJO
+                {/* Título Formal del Documento */}
+                <div className="border-l-4 border-slate-900 bg-slate-50 px-4 py-2.5 mb-5 flex items-center justify-between gap-4">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                      Documento Oficial de Custodia Corporativa
+                    </div>
+                    <h1 className="font-doc-title text-2xl uppercase text-slate-900 leading-none mt-0.5">
+                      {formatType === 'ASIGNACION'
+                        ? 'Carta Responsiva de Equipo de Trabajo'
+                        : 'Acta de Cambio y Asignación de Laptop (Swap)'}
+                    </h1>
                   </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[10px] uppercase font-bold text-slate-500">Nómina</div>
+                    <div className="font-mono text-xs font-bold text-slate-900">{data.employee.employee_code}</div>
+                  </div>
+                </div>
 
-                  <p className="text-justify text-xs sm:text-sm">
-                    Por medio de la presente confirmo la recepción del siguiente equipo de trabajo, reconociendo que en todo momento el mismo siempre formara parte del activo de <strong>Optibelt de México S. de R.L. de C.V.</strong>
-                  </p>
+                {/* Ficha Corporativa del Colaborador */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 border border-slate-800 mb-5 text-[11px]">
+                  <div className="p-2.5 border-b sm:border-b-0 border-r border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Colaborador</span>
+                    <span className="font-bold text-slate-900">{data.employee.full_name}</span>
+                  </div>
+                  <div className="p-2.5 border-b sm:border-b-0 sm:border-r border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Departamento</span>
+                    <span className="font-semibold text-slate-900">{data.employee.department || 'General'}</span>
+                  </div>
+                  <div className="p-2.5 border-r border-slate-800">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Sede / Planta</span>
+                    <span className="font-bold text-slate-900">{company.siteCode} ({company.shortName})</span>
+                  </div>
+                  <div className="p-2.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-slate-500 block">Correo Corporativo</span>
+                    <span className="font-mono text-[10px] text-slate-700 break-all">{data.employee.email || '—'}</span>
+                  </div>
+                </div>
 
-                  {/* Tabla de Equipos Asignados */}
-                  <div className="my-6 overflow-x-auto print:overflow-visible">
-                    <table className="w-full text-left border-collapse border border-slate-900 text-xs font-sans">
-                      <thead>
-                        <tr className="bg-slate-100 border-b border-slate-900 font-bold uppercase text-[11px]">
-                          <th className="border border-slate-900 p-2">DEVICE</th>
-                          <th className="border border-slate-900 p-2">SERIAL NUMBER</th>
-                          <th className="border border-slate-900 p-2">CONDITION</th>
-                          <th className="border border-slate-900 p-2">OBSERVATIONS</th>
-                          <th className="border border-slate-900 p-1 text-center print:hidden w-10"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {deviceRows.map((row, idx) => (
-                          <tr key={idx} className="border-b border-slate-900">
-                            <td className="border border-slate-900 p-2 font-medium">
-                              <input
-                                type="text"
-                                value={row.device}
-                                onChange={(e) => handleDeviceChange(idx, 'device', e.target.value)}
-                                className="w-full bg-transparent border-0 focus:ring-1 focus:ring-sky-500 rounded p-1 font-sans text-xs print:hidden"
-                              />
-                              <span className="hidden print:inline font-sans text-xs">{row.device}</span>
-                            </td>
-                            <td className="border border-slate-900 p-2 font-mono">
-                              <input
-                                type="text"
-                                value={row.serialNumber}
-                                onChange={(e) => handleDeviceChange(idx, 'serialNumber', e.target.value)}
-                                className="w-full bg-transparent border-0 focus:ring-1 focus:ring-sky-500 rounded p-1 font-mono text-xs print:hidden"
-                              />
-                              <span className="hidden print:inline font-mono text-xs">{row.serialNumber}</span>
-                            </td>
-                            <td className="border border-slate-900 p-2 uppercase">
-                              <input
-                                type="text"
-                                value={row.condition}
-                                onChange={(e) => handleDeviceChange(idx, 'condition', e.target.value)}
-                                className="w-full bg-transparent border-0 focus:ring-1 focus:ring-sky-500 rounded p-1 font-sans text-xs font-semibold print:hidden"
-                              />
-                              <span className="hidden print:inline font-sans text-xs font-semibold uppercase">{row.condition}</span>
-                            </td>
-                            <td className="border border-slate-900 p-2 text-slate-600">
-                              <input
-                                type="text"
-                                value={row.observations}
-                                onChange={(e) => handleDeviceChange(idx, 'observations', e.target.value)}
-                                placeholder="Notas opcionales"
-                                className="w-full bg-transparent border-0 focus:ring-1 focus:ring-sky-500 rounded p-1 font-sans text-xs print:hidden"
-                              />
-                              <span className="hidden print:inline font-sans text-xs text-slate-700">{row.observations}</span>
-                            </td>
-                            <td className="border border-slate-900 p-1 text-center print:hidden">
-                              <button
-                                onClick={() => handleRemoveDeviceRow(idx)}
-                                className="text-slate-400 hover:text-red-600 p-1"
-                                title="Eliminar fila"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </td>
+                {/* ============================================================== */}
+                {/* FORMATO 1: RESPONSIVA DEL EQUIPO DE TRABAJO (ASIGNACIÓN)       */}
+                {/* ============================================================== */}
+                {formatType === 'ASIGNACION' ? (
+                  <>
+                    <p className="text-justify text-xs sm:text-[13px] text-slate-800">
+                      Por medio de la presente confirmo la recepción del siguiente equipo de trabajo, reconociendo que en todo momento el mismo siempre formará parte del activo propiedad de <strong>{company.legalName}</strong>.
+                    </p>
+
+                    {/* Tabla de Equipos Asignados */}
+                    <div className="my-5 overflow-x-auto print:overflow-visible">
+                      <table className="w-full text-left border-collapse border border-slate-900 text-xs font-sans">
+                        <thead>
+                          <tr className="bg-slate-900 text-white font-doc-title uppercase text-sm tracking-wide">
+                            <th className="border border-slate-900 p-2">Equipo / Device</th>
+                            <th className="border border-slate-900 p-2">Número de Serie</th>
+                            <th className="border border-slate-900 p-2">Condición</th>
+                            <th className="border border-slate-900 p-2">Observaciones / Tag</th>
+                            <th className="border border-slate-900 p-1 text-center print:hidden w-10"></th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {deviceRows.map((row, idx) => (
+                            <tr key={idx} className="border-b border-slate-800 even:bg-slate-50/70">
+                              <td className="border border-slate-800 p-2 font-medium">
+                                <input
+                                  type="text"
+                                  value={row.device}
+                                  onChange={(e) => handleDeviceChange(idx, 'device', e.target.value)}
+                                  className="w-full bg-transparent border-0 focus:ring-1 focus:ring-[#5B4FE9] rounded p-1 font-sans text-xs print:hidden"
+                                />
+                                <span className="hidden print:inline font-sans text-xs font-semibold">{row.device}</span>
+                              </td>
+                              <td className="border border-slate-800 p-2 font-mono">
+                                <input
+                                  type="text"
+                                  value={row.serialNumber}
+                                  onChange={(e) => handleDeviceChange(idx, 'serialNumber', e.target.value)}
+                                  className="w-full bg-transparent border-0 focus:ring-1 focus:ring-[#5B4FE9] rounded p-1 font-mono text-xs print:hidden"
+                                />
+                                <span className="hidden print:inline font-mono text-xs">{row.serialNumber}</span>
+                              </td>
+                              <td className="border border-slate-800 p-2 uppercase">
+                                <input
+                                  type="text"
+                                  value={row.condition}
+                                  onChange={(e) => handleDeviceChange(idx, 'condition', e.target.value)}
+                                  className="w-full bg-transparent border-0 focus:ring-1 focus:ring-[#5B4FE9] rounded p-1 font-sans text-xs font-semibold print:hidden"
+                                />
+                                <span className="hidden print:inline font-sans text-xs font-semibold uppercase">{row.condition}</span>
+                              </td>
+                              <td className="border border-slate-800 p-2 text-slate-600">
+                                <input
+                                  type="text"
+                                  value={row.observations}
+                                  onChange={(e) => handleDeviceChange(idx, 'observations', e.target.value)}
+                                  placeholder="Notas opcionales"
+                                  className="w-full bg-transparent border-0 focus:ring-1 focus:ring-[#5B4FE9] rounded p-1 font-sans text-xs print:hidden"
+                                />
+                                <span className="hidden print:inline font-sans text-xs text-slate-700">{row.observations}</span>
+                              </td>
+                              <td className="border border-slate-800 p-1 text-center print:hidden">
+                                <button
+                                  onClick={() => handleRemoveDeviceRow(idx)}
+                                  className="text-slate-400 hover:text-red-600 p-1"
+                                  title="Eliminar fila"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
 
-                    <div className="mt-2 text-right print:hidden">
-                      <button
-                        onClick={handleAddDeviceRow}
-                        className="inline-flex items-center gap-1 text-xs text-sky-700 hover:text-sky-900 font-sans font-semibold"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Agregar otro dispositivo / accesorio</span>
-                      </button>
+                      <div className="mt-2 text-right print:hidden">
+                        <button
+                          onClick={handleAddDeviceRow}
+                          className="inline-flex items-center gap-1 text-xs text-[#5B4FE9] hover:text-[#4B3FD8] font-sans font-semibold"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Agregar otro dispositivo / accesorio</span>
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  <p className="text-justify text-xs sm:text-sm mt-6">
-                    Comprometiéndome a cuidarlo y a utilizarlo únicamente para las tareas relacionadas con mi puesto como{' '}
-                    <input
-                      type="text"
-                      value={jobTitle}
-                      onChange={(e) => setJobTitle(e.target.value)}
-                      placeholder="Puesto del colaborador"
-                      className="border-b border-slate-900 px-1 font-bold text-center focus:outline-none font-sans text-xs sm:text-sm inline-block print:hidden"
-                    />
-                    <span className="hidden print:inline border-b border-slate-900 px-1 font-bold font-sans text-xs sm:text-sm">
-                      {jobTitle || 'Colaborador'}
-                    </span>
-                    . En caso contrario, si esto resulta en algún daño al equipo, acepto pagar la reparación de la avería, así como reemplazar el equipo en caso de pérdida. Esta respuesta servirá como aceptación del pago, ya sea de forma directa o mediante deducción salarial en caso de separación del trabajo.
-                  </p>
-                </>
-              ) : (
-                /* ============================================================== */
-                /* FORMATO 2: CAMBIO Y ASIGNACIÓN DE LAPTOP (SWAP)                */
-                /* ============================================================== */
-                <>
-                  <div className="text-center font-bold text-base uppercase tracking-wider mb-6">
-                    Cambio y Asignación de Laptop
-                  </div>
-
-                  <p className="text-justify text-xs sm:text-sm leading-relaxed">
-                    Por medio de la presente, yo, <strong>{data.employee.full_name}</strong> en calidad de{' '}
-                    <input
-                      type="text"
-                      value={jobTitle}
-                      onChange={(e) => setJobTitle(e.target.value)}
-                      placeholder="Puesto / Departamento"
-                      className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-sm inline-block print:hidden"
-                    />
-                    <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-sm">
-                      {jobTitle || 'Colaborador'}
-                    </span>
-                    , entrego formalmente el equipo de marca{' '}
-                    <input
-                      type="text"
-                      value={oldBrand}
-                      onChange={(e) => setOldBrand(e.target.value)}
-                      className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-sm inline-block w-24 print:hidden"
-                    />
-                    <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-sm">
-                      {oldBrand}
-                    </span>
-                    , modelo{' '}
-                    <input
-                      type="text"
-                      value={oldModel}
-                      onChange={(e) => setOldModel(e.target.value)}
-                      className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-sm inline-block w-32 print:hidden"
-                    />
-                    <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-sm">
-                      {oldModel}
-                    </span>
-                    , con el número de serie{' '}
-                    <input
-                      type="text"
-                      value={oldSerial}
-                      onChange={(e) => setOldSerial(e.target.value)}
-                      placeholder="Serie del equipo anterior"
-                      className="border-b border-slate-900 px-1 font-mono font-semibold text-center focus:outline-none text-xs sm:text-sm inline-block w-36 print:hidden"
-                    />
-                    <span className="hidden print:inline border-b border-slate-900 px-1 font-mono font-semibold text-xs sm:text-sm">
-                      {oldSerial || 'N/A'}
-                    </span>
-                    , la cual ha sido propiedad de <strong>Optibelt de Mexico S. de R.L. de C.V.</strong> y se encuentra en buenas condiciones de funcionamiento.
-                  </p>
-
-                  <p className="text-justify text-xs sm:text-sm mt-4 font-semibold">
-                    En correspondencia con este acto de entrega, solicito recibir en su lugar el siguiente equipo:
-                  </p>
-
-                  {/* Campos del nuevo equipo recibido */}
-                  <div className="bg-slate-50 p-4 rounded-lg border border-slate-300 font-sans text-xs space-y-2 max-w-md mx-auto my-6">
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="font-bold text-slate-700">Marca:</span>
+                    <div className="border border-slate-300 bg-slate-50/70 p-4 rounded-sm mt-4">
+                      <div className="font-doc-title text-sm uppercase tracking-wider text-slate-900 mb-1.5">
+                        Cláusula de Responsabilidad y Resguardo
+                      </div>
+                      <p className="text-justify text-xs sm:text-[13px] text-slate-800">
+                        Comprometiéndome a cuidarlo y a utilizarlo únicamente para las tareas relacionadas con mi puesto como{' '}
+                        <input
+                          type="text"
+                          value={jobTitle}
+                          onChange={(e) => setJobTitle(e.target.value)}
+                          placeholder="Puesto del colaborador"
+                          className="border-b border-slate-900 px-1 font-bold text-center focus:outline-none font-sans text-xs sm:text-[13px] inline-block bg-transparent print:hidden"
+                        />
+                        <span className="hidden print:inline border-b border-slate-900 px-1 font-bold font-sans text-xs sm:text-[13px]">
+                          {jobTitle || 'Colaborador'}
+                        </span>
+                        . En caso contrario, si esto resulta en algún daño al equipo por negligencia o mal uso, acepto cubrir la reparación de la avería, así como reemplazar el equipo en caso de pérdida o extravío. Esta carta responsiva servirá como aceptación de dicha responsabilidad, ya sea de forma directa o mediante deducción salarial en caso de separación del trabajo.
+                      </p>
+                    </div>
+                  </>
+                ) : (
+                  /* ============================================================== */
+                  /* FORMATO 2: CAMBIO Y ASIGNACIÓN DE LAPTOP (SWAP)                */
+                  /* ============================================================== */
+                  <>
+                    <p className="text-justify text-xs sm:text-[13px] leading-relaxed text-slate-800">
+                      Por medio de la presente, yo, <strong>{data.employee.full_name}</strong> en calidad de{' '}
                       <input
                         type="text"
-                        value={newBrand}
-                        onChange={(e) => setNewBrand(e.target.value)}
-                        className="bg-white border border-slate-300 rounded px-2 py-1 font-semibold text-right print:hidden"
+                        value={jobTitle}
+                        onChange={(e) => setJobTitle(e.target.value)}
+                        placeholder="Puesto / Departamento"
+                        className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-[13px] inline-block print:hidden"
                       />
-                      <span className="hidden print:inline font-semibold text-slate-900">{newBrand}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="font-bold text-slate-700">Modelo:</span>
+                      <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-[13px]">
+                        {jobTitle || 'Colaborador'}
+                      </span>
+                      , entrego formalmente el equipo de marca{' '}
                       <input
                         type="text"
-                        value={newModel}
-                        onChange={(e) => setNewModel(e.target.value)}
-                        className="bg-white border border-slate-300 rounded px-2 py-1 font-semibold text-right print:hidden"
+                        value={oldBrand}
+                        onChange={(e) => setOldBrand(e.target.value)}
+                        className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-[13px] inline-block w-24 print:hidden"
                       />
-                      <span className="hidden print:inline font-semibold text-slate-900">{newModel}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="font-bold text-slate-700">Número de serie:</span>
+                      <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-[13px]">
+                        {oldBrand}
+                      </span>
+                      , modelo{' '}
                       <input
                         type="text"
-                        value={newSerial}
-                        onChange={(e) => setNewSerial(e.target.value)}
-                        className="bg-white border border-slate-300 rounded px-2 py-1 font-mono font-semibold text-right print:hidden"
+                        value={oldModel}
+                        onChange={(e) => setOldModel(e.target.value)}
+                        className="border-b border-slate-900 px-1 font-semibold text-center focus:outline-none font-sans text-xs sm:text-[13px] inline-block w-32 print:hidden"
                       />
-                      <span className="hidden print:inline font-mono font-semibold text-slate-900">{newSerial}</span>
-                    </div>
-                    <div className="flex items-center justify-between gap-4">
-                      <span className="font-bold text-slate-700">Previo Usuario:</span>
+                      <span className="hidden print:inline border-b border-slate-900 px-1 font-semibold font-sans text-xs sm:text-[13px]">
+                        {oldModel}
+                      </span>
+                      , con el número de serie{' '}
                       <input
                         type="text"
-                        value={prevUser}
-                        onChange={(e) => setPrevUser(e.target.value)}
-                        placeholder="Ej. Stock de IT o Nombre previo"
-                        className="bg-white border border-slate-300 rounded px-2 py-1 text-right print:hidden"
+                        value={oldSerial}
+                        onChange={(e) => setOldSerial(e.target.value)}
+                        placeholder="Serie del equipo anterior"
+                        className="border-b border-slate-900 px-1 font-mono font-semibold text-center focus:outline-none text-xs sm:text-[13px] inline-block w-36 print:hidden"
                       />
-                      <span className="hidden print:inline text-slate-900">{prevUser}</span>
-                    </div>
-                  </div>
+                      <span className="hidden print:inline border-b border-slate-900 px-1 font-mono font-semibold text-xs sm:text-[13px]">
+                        {oldSerial || 'N/A'}
+                      </span>
+                      , el cual ha sido propiedad de <strong>{company.legalName}</strong> y se entrega para su resguardo e inventario.
+                    </p>
 
-                  <p className="text-justify text-xs sm:text-sm mt-4">
-                    Esta solicitud de intercambio se realiza de acuerdo con los términos acordados previamente entre ambas partes y con el objetivo de mantener actualizado el inventario de activos tecnológicos de nuestra institución.
-                  </p>
-                </>
-              )}
+                    <p className="text-justify text-xs sm:text-[13px] mt-4 font-semibold text-slate-900">
+                      En correspondencia con este acto de entrega, recibo en asignación el siguiente equipo:
+                    </p>
+
+                    {/* Campos del nuevo equipo recibido */}
+                    <div className="border border-slate-900 font-sans text-xs my-5 overflow-hidden">
+                      <div className="bg-slate-900 text-white font-doc-title uppercase text-sm tracking-wide px-4 py-1.5">
+                        Especificaciones del Equipo Asignado
+                      </div>
+                      <div className="p-4 space-y-2.5 bg-slate-50/70">
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-1.5">
+                          <span className="font-bold text-slate-700">Marca:</span>
+                          <input
+                            type="text"
+                            value={newBrand}
+                            onChange={(e) => setNewBrand(e.target.value)}
+                            className="bg-white border border-slate-300 rounded px-2 py-1 font-semibold text-right print:hidden"
+                          />
+                          <span className="hidden print:inline font-semibold text-slate-900">{newBrand}</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-1.5">
+                          <span className="font-bold text-slate-700">Modelo:</span>
+                          <input
+                            type="text"
+                            value={newModel}
+                            onChange={(e) => setNewModel(e.target.value)}
+                            className="bg-white border border-slate-300 rounded px-2 py-1 font-semibold text-right print:hidden"
+                          />
+                          <span className="hidden print:inline font-semibold text-slate-900">{newModel}</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 border-b border-slate-200 pb-1.5">
+                          <span className="font-bold text-slate-700">Número de serie:</span>
+                          <input
+                            type="text"
+                            value={newSerial}
+                            onChange={(e) => setNewSerial(e.target.value)}
+                            className="bg-white border border-slate-300 rounded px-2 py-1 font-mono font-semibold text-right print:hidden"
+                          />
+                          <span className="hidden print:inline font-mono font-semibold text-slate-900">{newSerial}</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-4">
+                          <span className="font-bold text-slate-700">Procedencia / Previo Usuario:</span>
+                          <input
+                            type="text"
+                            value={prevUser}
+                            onChange={(e) => setPrevUser(e.target.value)}
+                            placeholder="Ej. Stock de IT o Nombre previo"
+                            className="bg-white border border-slate-300 rounded px-2 py-1 text-right print:hidden"
+                          />
+                          <span className="hidden print:inline text-slate-900">{prevUser}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="text-justify text-xs sm:text-[13px] mt-4 text-slate-700">
+                      Este intercambio se realiza conforme a las políticas internas de activos tecnológicos de <strong>{company.legalName}</strong>, asumiendo el colaborador el resguardo y buen uso del equipo recibido.
+                    </p>
+                  </>
+                )}
               </div>
 
               {/* Bloque inferior de firmas anclado al pie de la hoja */}
-              <div className="pt-16 pb-2">
+              <div className="pt-14 pb-2">
                 {formatType === 'ASIGNACION' ? (
-                  <div className="text-center max-w-xs mx-auto">
-                    <div className="border-b border-slate-900 mb-2"></div>
-                    <p className="font-bold text-xs font-sans uppercase">{data.employee.full_name}</p>
-                    <p className="text-xs font-sans text-slate-500">Nombre y Firma</p>
-                    <p className="text-[11px] font-mono text-slate-400">ID: {data.employee.employee_code}</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-10 font-sans text-center">
+                  <div className="grid grid-cols-2 gap-12 font-sans text-center">
                     <div>
-                      <div className="border-b border-slate-900 mb-2"></div>
-                      <p className="text-xs font-bold text-slate-900">Nombre y Firma responsable de IT</p>
-                      <p className="text-[10px] text-slate-400">Optibelt de México</p>
+                      <div className="border-b border-slate-900 mb-2 h-10"></div>
+                      <p className="font-doc-title text-sm uppercase tracking-wide text-slate-900">
+                        Entrega • Departamento de TI
+                      </p>
+                      <p className="text-[11px] text-slate-500">{company.shortName}</p>
                     </div>
                     <div>
-                      <div className="border-b border-slate-900 mb-2"></div>
-                      <p className="text-xs font-bold text-slate-900">{data.employee.full_name}</p>
-                      <p className="text-xs text-slate-500">Nombre y Firma de quien solicita</p>
-                      <p className="text-[10px] font-mono text-slate-400">ID: {data.employee.employee_code}</p>
+                      <div className="border-b border-slate-900 mb-2 h-10"></div>
+                      <p className="font-doc-title text-sm uppercase tracking-wide text-slate-900">
+                        {data.employee.full_name}
+                      </p>
+                      <p className="text-[11px] text-slate-500">Recibe de Conformidad (Nombre y Firma)</p>
+                      <p className="text-[10px] font-mono text-slate-500">Nómina: {data.employee.employee_code}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-12 font-sans text-center">
+                    <div>
+                      <div className="border-b border-slate-900 mb-2 h-10"></div>
+                      <p className="font-doc-title text-sm uppercase tracking-wide text-slate-900">
+                        Responsable de TI
+                      </p>
+                      <p className="text-[11px] text-slate-500">{company.shortName} • Nombre y Firma</p>
+                    </div>
+                    <div>
+                      <div className="border-b border-slate-900 mb-2 h-10"></div>
+                      <p className="font-doc-title text-sm uppercase tracking-wide text-slate-900">
+                        {data.employee.full_name}
+                      </p>
+                      <p className="text-[11px] text-slate-500">Colaborador Solicitante (Nombre y Firma)</p>
+                      <p className="text-[10px] font-mono text-slate-500">Nómina: {data.employee.employee_code}</p>
                     </div>
                   </div>
                 )}
 
-                <div className="mt-8 pt-3 border-t border-slate-200 flex items-center justify-between text-[10px] font-sans text-slate-400">
-                  <span>Optibelt de México S. de R.L. de C.V.</span>
-                  <span>Formato de Custodia de Activos de TI</span>
+                <div className="mt-8 pt-3 border-t border-slate-300 flex items-center justify-between text-[10px] font-sans text-slate-500 uppercase tracking-wider">
+                  <span className="font-semibold">{company.legalName}</span>
+                  <span>Control de Activos de TI • {company.siteCode}</span>
                 </div>
               </div>
             </div>
@@ -507,7 +565,7 @@ export const ResponsivaModal: React.FC<ResponsivaModalProps> = ({
           {/* Sección de Carga de Archivo Firmado */}
           <div className="mt-6 border-t border-slate-200 pt-5 print:hidden">
             <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wide mb-2 flex items-center gap-2">
-              <Upload className="w-4 h-4 text-sky-600" />
+              <Upload className="w-4 h-4 text-[#5B4FE9]" />
               <span>Adjuntar Carta Firmada (PDF o Imagen Escaneada)</span>
             </h4>
 
@@ -551,20 +609,20 @@ export const ResponsivaModal: React.FC<ResponsivaModalProps> = ({
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-slate-200 flex items-center justify-between bg-slate-50 print:hidden">
           <span className="text-xs text-slate-500">
-            Formato oficial: <strong>{formatType === 'ASIGNACION' ? 'Responsiva de Asignación' : 'Cambio y Asignación de Laptop'}</strong>
+            Formato oficial: <strong>{formatType === 'ASIGNACION' ? 'Responsiva de Asignación' : 'Cambio y Asignación de Laptop'}</strong> ({company.shortName})
           </span>
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
               disabled={!data}
-              className="flex items-center gap-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold px-4 py-2 rounded-lg shadow-sm"
+              className="flex items-center gap-2 bg-[#5B4FE9] hover:bg-[#4B3FD8] text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition"
             >
-              <Printer className="w-4 h-4 text-sky-600" />
+              <Printer className="w-4 h-4" />
               <span>Imprimir Formato</span>
             </button>
             <button
               onClick={onClose}
-              className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-2 rounded-lg"
+              className="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-2 rounded-xl"
             >
               Cerrar
             </button>
