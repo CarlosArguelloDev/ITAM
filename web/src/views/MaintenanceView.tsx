@@ -48,7 +48,15 @@ const STATUS_BADGE: Record<MaintenanceStatus, { label: string; cls: string }> = 
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
-export const MaintenanceView: React.FC = () => {
+interface MaintenanceViewProps {
+  prefillAsset?: Asset | null;
+  onPrefillConsumed?: () => void;
+}
+
+export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
+  prefillAsset,
+  onPrefillConsumed,
+}) => {
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [departments, setDepartments] = useState<Department[]>([]);
@@ -93,6 +101,34 @@ export const MaintenanceView: React.FC = () => {
   useEffect(() => {
     loadAll();
   }, []);
+
+  useEffect(() => {
+    if (!prefillAsset) return;
+    setEditingRecord(null);
+    setAssetId(prefillAsset.id);
+    setAssetTag(prefillAsset.asset_tag || '');
+    setSerialNumber(prefillAsset.serial_number || '');
+    setEquipmentName(`${prefillAsset.brand || ''} ${prefillAsset.model || ''} (${prefillAsset.category || ''})`.trim());
+    setLocation(prefillAsset.location === 'OMEX' ? 'OMEX' : 'OPM');
+    setDepartment(prefillAsset.department || '');
+    setReportedBy(prefillAsset.assigned_to_name || '');
+    setTechnician('');
+    setServiceType('CORRECTIVO');
+    setPriority('MEDIA');
+    setStatus('OPEN');
+    setIssueDescription('');
+    setDiagnosis('');
+    setActionsTaken('');
+    setPartsReplaced('');
+    setCost(0);
+    setEntryDate(todayISO());
+    setCompletionDate('');
+    setNotes('');
+    setSyncAssetStatus('');
+    setFormError(null);
+    setFormOpen(true);
+    onPrefillConsumed?.();
+  }, [prefillAsset]);
 
   const loadAll = async () => {
     try {

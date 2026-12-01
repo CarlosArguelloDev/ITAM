@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Barcode, PencilSimple, Trash, ArrowsClockwise } from '@phosphor-icons/react';
+import { Plus, Barcode, PencilSimple, Trash, ArrowsClockwise, Wrench } from '@phosphor-icons/react';
 import { Asset, User } from '../types';
 import { api } from '../api';
 import { AssetFormModal } from '../components/AssetFormModal';
 import { BarcodeStickerModal } from '../components/BarcodeStickerModal';
 import { AssetDataTable } from '../components/AssetDataTable';
 
-export const AssetsView: React.FC = () => {
+interface AssetsViewProps {
+  onOpenMaintenance?: (asset: Asset) => void;
+}
+
+export const AssetsView: React.FC<AssetsViewProps> = ({ onOpenMaintenance }) => {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,6 +90,15 @@ export const AssetsView: React.FC = () => {
               title="Imprimir Código de Barras"
             >
               <Barcode weight="duotone" className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenMaintenance?.(a)}
+              aria-label={`Mantenimiento de ${a.asset_tag}`}
+              className="p-1.5 text-slate-500 hover:text-[#5B4FE9] hover:bg-[#F3F2FF] rounded-lg transition"
+              title="Enviar a Mantenimiento / Reparación"
+            >
+              <Wrench weight="duotone" className="w-4 h-4" />
             </button>
             <button
               type="button"

@@ -13,7 +13,7 @@ import { ConsumablesView } from './views/ConsumablesView';
 import { MaintenanceView } from './views/MaintenanceView';
 import { ScannerModal } from './components/ScannerModal';
 import { api } from './api';
-import { AuditCampaign, User } from './types';
+import { Asset, AuditCampaign, User } from './types';
 
 const VIEW_TO_PATH: Record<NavView, string> = {
   dashboard: '/',
@@ -54,6 +54,7 @@ export const App: React.FC = () => {
   );
   const [scannerOpen, setScannerOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [maintenancePrefillAsset, setMaintenancePrefillAsset] = useState<Asset | null>(null);
 
   const navigateTo = (view: NavView) => {
     setCurrentView(view);
@@ -192,11 +193,23 @@ export const App: React.FC = () => {
               onOpenScanner={() => setScannerOpen(true)}
             />
           )}
-          {currentView === 'assets' && <AssetsView />}
+          {currentView === 'assets' && (
+            <AssetsView
+              onOpenMaintenance={(asset) => {
+                setMaintenancePrefillAsset(asset);
+                navigateTo('maintenance');
+              }}
+            />
+          )}
           {currentView === 'users' && <UsersDiagramView />}
           {currentView === 'departments' && <DepartmentsView />}
           {currentView === 'consumables' && <ConsumablesView />}
-          {currentView === 'maintenance' && <MaintenanceView />}
+          {currentView === 'maintenance' && (
+            <MaintenanceView
+              prefillAsset={maintenancePrefillAsset}
+              onPrefillConsumed={() => setMaintenancePrefillAsset(null)}
+            />
+          )}
           {currentView === 'audits' && <AuditsView />}
           {currentView === 'discrepancies' && (
             <DiscrepanciesView onDiscrepancyResolved={loadGlobalBadges} />
