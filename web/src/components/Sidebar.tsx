@@ -10,6 +10,7 @@ import {
   FileText,
   Buildings,
   Drop,
+  Wrench,
   X,
 } from '@phosphor-icons/react';
 
@@ -19,6 +20,7 @@ export type NavView =
   | 'users'
   | 'departments'
   | 'consumables'
+  | 'maintenance'
   | 'audits'
   | 'discrepancies'
   | 'alerts'
@@ -49,6 +51,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'users' as NavView, label: 'Colaboradores', icon: UsersThree },
     { id: 'departments' as NavView, label: 'Deptos & Sites', icon: Buildings },
     { id: 'consumables' as NavView, label: 'Tóners & Cartuchos', icon: Drop },
+    { id: 'maintenance' as NavView, label: 'Mantenimiento', icon: Wrench },
   ];
 
   const controlItems = [

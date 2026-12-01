@@ -10,6 +10,7 @@ import { DiscrepanciesView } from './views/DiscrepanciesView';
 import { AlertsView } from './views/AlertsView';
 import { DocumentsView } from './views/DocumentsView';
 import { ConsumablesView } from './views/ConsumablesView';
+import { MaintenanceView } from './views/MaintenanceView';
 import { ScannerModal } from './components/ScannerModal';
 import { api } from './api';
 import { AuditCampaign, User } from './types';
@@ -20,6 +21,7 @@ const VIEW_TO_PATH: Record<NavView, string> = {
   users: '/colaboradores',
   departments: '/departamentos',
   consumables: '/consumibles',
+  maintenance: '/mantenimiento',
   audits: '/auditorias',
   discrepancies: '/discrepancias',
   alerts: '/alertas',
@@ -32,6 +34,7 @@ const PATH_TO_VIEW: Record<string, NavView> = {
   '/colaboradores': 'users',
   '/departamentos': 'departments',
   '/consumibles': 'consumables',
+  '/mantenimiento': 'maintenance',
   '/auditorias': 'audits',
   '/discrepancias': 'discrepancies',
   '/alertas': 'alerts',
@@ -127,6 +130,11 @@ export const App: React.FC = () => {
           title: 'Tóners, Cartuchos y Consumibles',
           subtitle: 'Control de stock, entradas, salidas hacia impresoras y alertas de reposición',
         };
+      case 'maintenance':
+        return {
+          title: 'Mantenimiento y Reparaciones',
+          subtitle: 'Registro de órdenes de servicio técnico preventivo/correctivo y formato imprimible',
+        };
       case 'audits':
         return {
           title: 'Campañas e Historial de Auditorías',
@@ -188,6 +196,7 @@ export const App: React.FC = () => {
           {currentView === 'users' && <UsersDiagramView />}
           {currentView === 'departments' && <DepartmentsView />}
           {currentView === 'consumables' && <ConsumablesView />}
+          {currentView === 'maintenance' && <MaintenanceView />}
           {currentView === 'audits' && <AuditsView />}
           {currentView === 'discrepancies' && (
             <DiscrepanciesView onDiscrepancyResolved={loadGlobalBadges} />

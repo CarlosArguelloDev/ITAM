@@ -140,3 +140,34 @@ CREATE TABLE IF NOT EXISTS consumable_movements (
 
 CREATE INDEX IF NOT EXISTS idx_consumable_movements_item ON consumable_movements(consumable_id);
 CREATE INDEX IF NOT EXISTS idx_consumable_movements_created ON consumable_movements(created_at);
+
+-- Mantenimiento y Reparaciones de TI
+CREATE TABLE IF NOT EXISTS maintenance_records (
+    id TEXT PRIMARY KEY,
+    folio TEXT UNIQUE NOT NULL,
+    asset_id TEXT NULLABLE REFERENCES assets(id) ON DELETE SET NULL,
+    asset_tag TEXT NOT NULL DEFAULT '',
+    serial_number TEXT NOT NULL DEFAULT '',
+    equipment_name TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL CHECK(location IN ('OPM', 'OMEX')) DEFAULT 'OPM',
+    department TEXT NOT NULL DEFAULT '',
+    reported_by TEXT NOT NULL DEFAULT '',
+    technician TEXT NOT NULL DEFAULT '',
+    service_type TEXT NOT NULL CHECK(service_type IN ('PREVENTIVO', 'CORRECTIVO', 'GARANTIA', 'DIAGNOSTICO')) DEFAULT 'CORRECTIVO',
+    priority TEXT NOT NULL CHECK(priority IN ('BAJA', 'MEDIA', 'ALTA', 'CRITICA')) DEFAULT 'MEDIA',
+    status TEXT NOT NULL CHECK(status IN ('OPEN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED')) DEFAULT 'OPEN',
+    issue_description TEXT NOT NULL DEFAULT '',
+    diagnosis TEXT NOT NULL DEFAULT '',
+    actions_taken TEXT NOT NULL DEFAULT '',
+    parts_replaced TEXT NOT NULL DEFAULT '',
+    cost REAL NOT NULL DEFAULT 0,
+    entry_date TEXT NOT NULL DEFAULT '',
+    completion_date TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_maintenance_asset ON maintenance_records(asset_id);
+CREATE INDEX IF NOT EXISTS idx_maintenance_status ON maintenance_records(status);
+CREATE INDEX IF NOT EXISTS idx_maintenance_created ON maintenance_records(created_at);

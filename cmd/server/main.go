@@ -188,6 +188,14 @@ func main() {
 			c.Delete("/{id}", appHandler.DeleteConsumable)
 			c.Post("/{id}/move", appHandler.MoveConsumable)
 		})
+
+		// Mantenimiento y Reparaciones de TI
+		api.Route("/maintenance", func(m chi.Router) {
+			m.Get("/", appHandler.ListMaintenanceRecords)
+			m.Post("/", appHandler.CreateMaintenanceRecord)
+			m.Put("/{id}", appHandler.UpdateMaintenanceRecord)
+			m.Delete("/{id}", appHandler.DeleteMaintenanceRecord)
+		})
 	})
 	}
 

@@ -373,3 +373,52 @@ type ConsumableMovementRequest struct {
 	Department     string  `json:"department"`
 	Notes          string  `json:"notes"`
 }
+
+type MaintenanceRecord struct {
+	ID               string    `json:"id"`
+	Folio            string    `json:"folio"`
+	AssetID          *string   `json:"asset_id,omitempty"`
+	AssetTag         string    `json:"asset_tag"`
+	SerialNumber     string    `json:"serial_number"`
+	EquipmentName    string    `json:"equipment_name"`
+	Location         string    `json:"location"`
+	Department       string    `json:"department"`
+	ReportedBy       string    `json:"reported_by"`
+	Technician       string    `json:"technician"`
+	ServiceType      string    `json:"service_type"`
+	Priority         string    `json:"priority"`
+	Status           string    `json:"status"`
+	IssueDescription string    `json:"issue_description"`
+	Diagnosis        string    `json:"diagnosis"`
+	ActionsTaken     string    `json:"actions_taken"`
+	PartsReplaced    string    `json:"parts_replaced"`
+	Cost             float64   `json:"cost"`
+	EntryDate        string    `json:"entry_date"`
+	CompletionDate   string    `json:"completion_date"`
+	Notes            string    `json:"notes"`
+	CreatedAt        time.Time `json:"created_at"`
+	UpdatedAt        time.Time `json:"updated_at"`
+}
+
+type MaintenanceRequest struct {
+	AssetID          *string `json:"asset_id,omitempty"`
+	AssetTag         string  `json:"asset_tag"`
+	SerialNumber     string  `json:"serial_number"`
+	EquipmentName    string  `json:"equipment_name"`
+	Location         string  `json:"location"`
+	Department       string  `json:"department"`
+	ReportedBy       string  `json:"reported_by"`
+	Technician       string  `json:"technician"`
+	ServiceType      string  `json:"service_type"`
+	Priority         string  `json:"priority"`
+	Status           string  `json:"status"`
+	IssueDescription string  `json:"issue_description"`
+	Diagnosis        string  `json:"diagnosis"`
+	ActionsTaken     string  `json:"actions_taken"`
+	PartsReplaced    string  `json:"parts_replaced"`
+	Cost             float64 `json:"cost"`
+	EntryDate        string  `json:"entry_date"`
+	CompletionDate   string  `json:"completion_date"`
+	Notes            string  `json:"notes"`
+	SyncAssetStatus  string  `json:"sync_asset_status,omitempty"`
+}

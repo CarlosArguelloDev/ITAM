@@ -229,4 +229,25 @@ export const api = {
     fetchJSON<import('./types').ConsumableMovement[]>(
       consumableId ? `/consumables/movements?consumable_id=${encodeURIComponent(consumableId)}` : '/consumables/movements'
     ),
+
+  // Mantenimiento y Reparaciones
+  getMaintenanceRecords: () =>
+    fetchJSON<import('./types').MaintenanceRecord[]>('/maintenance'),
+  createMaintenanceRecord: (
+    data: Partial<import('./types').MaintenanceRecord> & { sync_asset_status?: string }
+  ) =>
+    fetchJSON<import('./types').MaintenanceRecord>('/maintenance', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateMaintenanceRecord: (
+    id: string,
+    data: Partial<import('./types').MaintenanceRecord> & { sync_asset_status?: string }
+  ) =>
+    fetchJSON<import('./types').MaintenanceRecord>(`/maintenance/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteMaintenanceRecord: (id: string) =>
+    fetchJSON<{ message: string }>(`/maintenance/${id}`, { method: 'DELETE' }),
 };

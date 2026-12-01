@@ -290,3 +290,33 @@ export interface ConsumableMovement {
   notes: string;
   created_at: string;
 }
+
+export type MaintenanceServiceType = 'PREVENTIVO' | 'CORRECTIVO' | 'GARANTIA' | 'DIAGNOSTICO';
+export type MaintenancePriority = 'BAJA' | 'MEDIA' | 'ALTA' | 'CRITICA';
+export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+
+export interface MaintenanceRecord {
+  id: string;
+  folio: string;
+  asset_id?: string;
+  asset_tag: string;
+  serial_number: string;
+  equipment_name: string;
+  location: LocationType;
+  department: string;
+  reported_by: string;
+  technician: string;
+  service_type: MaintenanceServiceType;
+  priority: MaintenancePriority;
+  status: MaintenanceStatus;
+  issue_description: string;
+  diagnosis: string;
+  actions_taken: string;
+  parts_replaced: string;
+  cost: number;
+  entry_date: string;
+  completion_date: string;
+  notes: string;
+  created_at: string;
+  updated_at: string;
+}
