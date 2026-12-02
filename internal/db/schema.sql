@@ -46,7 +46,6 @@ CREATE TABLE IF NOT EXISTS assets (
 CREATE INDEX IF NOT EXISTS idx_assets_tag ON assets(asset_tag);
 CREATE INDEX IF NOT EXISTS idx_assets_serial ON assets(serial_number);
 CREATE INDEX IF NOT EXISTS idx_assets_assigned_user ON assets(assigned_to_user_id);
-CREATE INDEX IF NOT EXISTS idx_assets_assigned_workstation ON assets(assigned_to_workstation_id);
 CREATE INDEX IF NOT EXISTS idx_assets_parent ON assets(parent_asset_id);
 CREATE INDEX IF NOT EXISTS idx_assets_status ON assets(status);
 CREATE INDEX IF NOT EXISTS idx_assets_category ON assets(category);
