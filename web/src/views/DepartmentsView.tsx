@@ -43,7 +43,7 @@ import { AssetFormModal } from '../components/AssetFormModal';
 const getCategoryBubbleStyle = (category: string) => {
   switch (category) {
     case 'LAPTOP':
-    case 'WORKSTATION':
+    case 'PC':
       return {
         bg: 'bg-sky-500/15 hover:bg-sky-500/25 border-sky-400 text-sky-900',
         dot: 'bg-sky-600 text-white',

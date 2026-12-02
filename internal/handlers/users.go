@@ -327,7 +327,7 @@ func (h *AppHandler) GetUserDiagram(w http.ResponseWriter, r *http.Request) {
 
 	for _, a := range assignedAssets {
 		switch a.Category {
-		case models.CategoryLaptop, "WORKSTATION":
+		case models.CategoryLaptop, "PC", "WORKSTATION":
 			summary["laptops"]++
 		case "TELEFONO", "IPAD":
 			summary["phones"]++
@@ -359,7 +359,7 @@ func (h *AppHandler) GetUserDiagram(w http.ResponseWriter, r *http.Request) {
 		}
 		// Celulares, Laptops, Workstations, iPads, Scanners son equipos directos del colaborador
 		switch a.Category {
-		case "LAPTOP", "WORKSTATION", "TELEFONO", "IPAD", "SCANNER", "TELEFONO FIJO", "CAMARA":
+		case "LAPTOP", "PC", "WORKSTATION", "TELEFONO", "IPAD", "SCANNER", "TELEFONO FIJO", "CAMARA":
 			return true
 		case "SIM-CARD":
 			return false
@@ -384,7 +384,7 @@ func (h *AppHandler) GetUserDiagram(w http.ResponseWriter, r *http.Request) {
 	var primaryCompID string
 	var primaryPhoneID string
 	for _, d := range directDevices {
-		if (d.Category == "LAPTOP" || d.Category == "WORKSTATION") && primaryCompID == "" {
+		if (d.Category == "LAPTOP" || d.Category == "PC" || d.Category == "WORKSTATION") && primaryCompID == "" {
 			primaryCompID = d.ID
 		}
 		if d.Category == "TELEFONO" && primaryPhoneID == "" {
@@ -457,7 +457,7 @@ func (h *AppHandler) GetUserDiagram(w http.ResponseWriter, r *http.Request) {
 		case "LAPTOP":
 			devNodeType = "laptopNode"
 			edgeLabel = "Laptop Principal"
-		case "WORKSTATION":
+		case "PC", "WORKSTATION":
 			devNodeType = "laptopNode"
 			edgeLabel = "Estación Desktop"
 		case "TELEFONO":

@@ -30,7 +30,7 @@ export const HardwareIcon: React.FC<HardwareIconProps> = ({ category, className 
   const c = (category || '').toUpperCase().trim();
 
   if (c === 'LAPTOP') return <Laptop weight="duotone" className={`${className} text-[#5B4FE9]`} />;
-  if (c === 'WORKSTATION') return <DesktopTower weight="duotone" className={`${className} text-slate-700`} />;
+  if (c === 'PC' || c === 'WORKSTATION') return <DesktopTower weight="duotone" className={`${className} text-slate-700`} />;
   if (c === 'MONITOR') return <Monitor weight="duotone" className={`${className} text-sky-600`} />;
   if (c === 'TELEFONO' || c === 'TELEFONO FIJO') {
     return <DeviceMobile weight="duotone" className={`${className} text-violet-600`} />;

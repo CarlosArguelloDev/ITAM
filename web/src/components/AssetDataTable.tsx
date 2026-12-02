@@ -12,6 +12,7 @@ import {
   ArrowDown,
   X,
   Rows,
+  DesktopTower,
 } from '@phosphor-icons/react';
 import { Asset, AssetStatus } from '../types';
 import { HardwareIcon, BrandTag } from './HardwareIcon';
@@ -105,6 +106,7 @@ export const AssetDataTable: React.FC<AssetDataTableProps> = ({
         (a.model || '').toLowerCase().includes(q) ||
         (a.category || '').toLowerCase().includes(q) ||
         (a.assigned_to_name || '').toLowerCase().includes(q) ||
+        (a.assigned_to_workstation_name || '').toLowerCase().includes(q) ||
         (a.ip_address || '').toLowerCase().includes(q) ||
         (a.mac_address || '').toLowerCase().includes(q) ||
         (a.department || '').toLowerCase().includes(q)
@@ -116,8 +118,14 @@ export const AssetDataTable: React.FC<AssetDataTableProps> = ({
   const sortedAssets = useMemo(() => {
     const copy = [...filteredAssets];
     copy.sort((a, b) => {
-      const av = String((a as any)[sortField] || '').toLowerCase();
-      const bv = String((b as any)[sortField] || '').toLowerCase();
+      const av =
+        sortField === 'assigned_to_name'
+          ? String(a.assigned_to_name || a.assigned_to_workstation_name || '').toLowerCase()
+          : String((a as any)[sortField] || '').toLowerCase();
+      const bv =
+        sortField === 'assigned_to_name'
+          ? String(b.assigned_to_name || b.assigned_to_workstation_name || '').toLowerCase()
+          : String((b as any)[sortField] || '').toLowerCase();
       if (av < bv) return sortDir === 'asc' ? -1 : 1;
       if (av > bv) return sortDir === 'asc' ? 1 : -1;
       return 0;
@@ -188,7 +196,7 @@ export const AssetDataTable: React.FC<AssetDataTableProps> = ({
       a.ip_address || '',
       a.mac_address || '',
       a.status,
-      a.assigned_to_name || 'En Stock',
+      a.assigned_to_name || (a.assigned_to_workstation_name ? `Workstation: ${a.assigned_to_workstation_name}` : 'En Stock'),
       a.location,
       a.department || '',
     ]);
@@ -321,8 +329,13 @@ export const AssetDataTable: React.FC<AssetDataTableProps> = ({
         <td className="py-3 px-4 whitespace-nowrap">
           {a.assigned_to_name ? (
             <span className="font-semibold text-slate-800">{a.assigned_to_name}</span>
+          ) : a.assigned_to_workstation_name ? (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#4F46E5] bg-[#F3F2FF] border border-[#E4E2F8] px-2 py-0.5 rounded-md text-[11px]">
+              <DesktopTower className="w-3.5 h-3.5 shrink-0" weight="duotone" />
+              <span>{a.assigned_to_workstation_name}</span>
+            </span>
           ) : (
-            <span className="text-slate-400 italic">Sin persona</span>
+            <span className="text-slate-400 italic">Sin asignar</span>
           )}
         </td>
       )}

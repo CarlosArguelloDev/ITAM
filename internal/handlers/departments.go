@@ -411,7 +411,7 @@ func (h *AppHandler) GetDepartmentDiagram(w http.ResponseWriter, r *http.Request
 		y := 220.0 + float64(row)*160.0
 
 		nodeType := "peripheralNode"
-		if a.Category == "LAPTOP" || a.Category == "WORKSTATION" {
+		if a.Category == "LAPTOP" || a.Category == "PC" || a.Category == "WORKSTATION" {
 			nodeType = "laptopNode"
 		} else if a.Category == "TELEFONO" || a.Category == "IPAD" || a.Category == "SCANNER" || a.Category == "TELEFONO FIJO" || a.Category == "CAMARA" {
 			nodeType = "phoneNode"
@@ -456,7 +456,7 @@ func (h *AppHandler) GetDepartmentDiagram(w http.ResponseWriter, r *http.Request
 			return false
 		}
 		switch a.Category {
-		case "LAPTOP", "WORKSTATION", "TELEFONO", "IPAD", "SCANNER", "TELEFONO FIJO", "CAMARA":
+		case "LAPTOP", "PC", "WORKSTATION", "TELEFONO", "IPAD", "SCANNER", "TELEFONO FIJO", "CAMARA":
 			return true
 		case "SIM-CARD":
 			return false
@@ -484,7 +484,7 @@ func (h *AppHandler) GetDepartmentDiagram(w http.ResponseWriter, r *http.Request
 
 		var primaryCompID, primaryPhoneID string
 		for _, d := range directDevices {
-			if (d.Category == "LAPTOP" || d.Category == "WORKSTATION") && primaryCompID == "" {
+			if (d.Category == "LAPTOP" || d.Category == "PC" || d.Category == "WORKSTATION") && primaryCompID == "" {
 				primaryCompID = d.ID
 			}
 			if d.Category == "TELEFONO" && primaryPhoneID == "" {
@@ -539,7 +539,7 @@ func (h *AppHandler) GetDepartmentDiagram(w http.ResponseWriter, r *http.Request
 			devNodeID := fmt.Sprintf("node-ast-%s", dev.ID)
 
 			nType := "peripheralNode"
-			if dev.Category == "LAPTOP" || dev.Category == "WORKSTATION" {
+			if dev.Category == "LAPTOP" || dev.Category == "PC" || dev.Category == "WORKSTATION" {
 				nType = "laptopNode"
 			} else if dev.Category == "TELEFONO" || dev.Category == "IPAD" || dev.Category == "SCANNER" || dev.Category == "TELEFONO FIJO" || dev.Category == "CAMARA" {
 				nType = "phoneNode"

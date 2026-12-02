@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { DashboardView } from './views/DashboardView';
 import { AssetsView } from './views/AssetsView';
 import { UsersDiagramView } from './views/UsersDiagramView';
+import { WorkstationsView } from './views/WorkstationsView';
 import { DepartmentsView } from './views/DepartmentsView';
 import { AuditsView } from './views/AuditsView';
 import { DiscrepanciesView } from './views/DiscrepanciesView';
@@ -19,6 +20,7 @@ const VIEW_TO_PATH: Record<NavView, string> = {
   dashboard: '/',
   assets: '/inventario',
   users: '/colaboradores',
+  workstations: '/workstations',
   departments: '/departamentos',
   consumables: '/consumibles',
   maintenance: '/mantenimiento',
@@ -32,6 +34,7 @@ const PATH_TO_VIEW: Record<string, NavView> = {
   '/': 'dashboard',
   '/inventario': 'assets',
   '/colaboradores': 'users',
+  '/workstations': 'workstations',
   '/departamentos': 'departments',
   '/consumibles': 'consumables',
   '/mantenimiento': 'maintenance',
@@ -121,6 +124,11 @@ export const App: React.FC = () => {
           title: 'Colaboradores y Custodia',
           subtitle: 'Equipos asignados, diagramas jerárquicos y cartas responsivas',
         };
+      case 'workstations':
+        return {
+          title: 'Workstations y Estaciones de Trabajo',
+          subtitle: 'Estaciones con cuenta vinculada, tipo de enrolamiento, equipos conectados y diagrama',
+        };
       case 'departments':
         return {
           title: 'Departamentos, Bodegas y Sites',
@@ -202,6 +210,7 @@ export const App: React.FC = () => {
             />
           )}
           {currentView === 'users' && <UsersDiagramView />}
+          {currentView === 'workstations' && <WorkstationsView />}
           {currentView === 'departments' && <DepartmentsView />}
           {currentView === 'consumables' && <ConsumablesView />}
           {currentView === 'maintenance' && (

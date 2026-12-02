@@ -4,7 +4,7 @@ export type AssetCategory =
   | 'LAPTOP'
   | 'MONITOR'
   | 'DOCKING'
-  | 'WORKSTATION'
+  | 'PC'
   | 'AUDIFONOS'
   | 'TELEFONO'
   | 'TELEFONO FIJO'
@@ -104,6 +104,8 @@ export interface Asset {
   status: AssetStatus;
   assigned_to_user_id?: string;
   assigned_to_name?: string;
+  assigned_to_workstation_id?: string;
+  assigned_to_workstation_name?: string;
   parent_asset_id?: string;
   parent_asset_tag?: string;
   location: LocationType;
@@ -319,4 +321,35 @@ export interface MaintenanceRecord {
   notes: string;
   created_at: string;
   updated_at: string;
+}
+
+export interface Workstation {
+  id: string;
+  code: string;
+  name: string;
+  account_name: string;
+  enrollment_type: string;
+  department: string;
+  location: LocationType;
+  notes: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  assigned_assets?: Asset[];
+  assets_count?: number;
+  pcs_count?: number;
+  monitors_count?: number;
+  peripherals_count?: number;
+}
+
+export interface WorkstationDiagramResponse {
+  workstation: Workstation;
+  nodes: DiagramNode[];
+  edges: DiagramEdge[];
+  summary: {
+    total_assets: number;
+    pcs: number;
+    monitors: number;
+    peripherals: number;
+  };
 }

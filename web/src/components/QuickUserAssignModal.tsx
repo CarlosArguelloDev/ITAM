@@ -291,7 +291,7 @@ export const QuickUserAssignModal: React.FC<QuickUserAssignModalProps> = ({
       case 'MONITOR':
         return <Monitor className="w-4 h-4 text-indigo-600" />;
       case 'DOCKING':
-      case 'WORKSTATION':
+      case 'PC':
         return <Cpu className="w-4 h-4 text-teal-600" />;
       case 'AUDIFONOS':
       case 'PERIPHERAL':

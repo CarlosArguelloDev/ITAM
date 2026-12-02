@@ -1646,7 +1646,7 @@ export const UsersDiagramView: React.FC = () => {
         <AssetFormModal
           assetToEdit={editingAsset}
           users={users}
-          availableLaptops={currentUser?.assigned_assets?.filter(a => a.category === 'LAPTOP' || a.category === 'WORKSTATION') || []}
+          availableLaptops={currentUser?.assigned_assets?.filter(a => a.category === 'LAPTOP' || a.category === 'PC') || []}
           onClose={() => setEditingAsset(null)}
           onSuccess={() => {
             setEditingAsset(null);

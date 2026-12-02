@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS assets (
     model TEXT NOT NULL,
     status TEXT NOT NULL CHECK(status IN ('AVAILABLE', 'ASSIGNED', 'MAINTENANCE', 'RETIRED', 'LOST')) DEFAULT 'AVAILABLE',
     assigned_to_user_id TEXT NULLABLE REFERENCES users(id) ON DELETE SET NULL,
+    assigned_to_workstation_id TEXT NULLABLE REFERENCES workstations(id) ON DELETE SET NULL,
     parent_asset_id TEXT NULLABLE REFERENCES assets(id) ON DELETE SET NULL,
     location TEXT NOT NULL CHECK(location IN ('OPM', 'OMEX')),
     department TEXT NOT NULL DEFAULT '',
@@ -45,6 +46,7 @@ CREATE TABLE IF NOT EXISTS assets (
 CREATE INDEX IF NOT EXISTS idx_assets_tag ON assets(asset_tag);
 CREATE INDEX IF NOT EXISTS idx_assets_serial ON assets(serial_number);
 CREATE INDEX IF NOT EXISTS idx_assets_assigned_user ON assets(assigned_to_user_id);
+CREATE INDEX IF NOT EXISTS idx_assets_assigned_workstation ON assets(assigned_to_workstation_id);
 CREATE INDEX IF NOT EXISTS idx_assets_parent ON assets(parent_asset_id);
 CREATE INDEX IF NOT EXISTS idx_assets_status ON assets(status);
 CREATE INDEX IF NOT EXISTS idx_assets_category ON assets(category);
@@ -171,3 +173,21 @@ CREATE TABLE IF NOT EXISTS maintenance_records (
 CREATE INDEX IF NOT EXISTS idx_maintenance_asset ON maintenance_records(asset_id);
 CREATE INDEX IF NOT EXISTS idx_maintenance_status ON maintenance_records(status);
 CREATE INDEX IF NOT EXISTS idx_maintenance_created ON maintenance_records(created_at);
+
+-- Workstations (Estaciones de Trabajo con cuenta vinculada y tipo de enrolamiento)
+CREATE TABLE IF NOT EXISTS workstations (
+    id TEXT PRIMARY KEY,
+    code TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    account_name TEXT NOT NULL DEFAULT '',
+    enrollment_type TEXT NOT NULL DEFAULT '',
+    department TEXT NOT NULL DEFAULT '',
+    location TEXT NOT NULL CHECK(location IN ('OPM', 'OMEX')) DEFAULT 'OPM',
+    notes TEXT NOT NULL DEFAULT '',
+    is_active INTEGER NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_workstations_code ON workstations(code);
+CREATE INDEX IF NOT EXISTS idx_workstations_department ON workstations(department);

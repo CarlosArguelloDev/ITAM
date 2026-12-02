@@ -250,4 +250,32 @@ export const api = {
     }),
   deleteMaintenanceRecord: (id: string) =>
     fetchJSON<{ message: string }>(`/maintenance/${id}`, { method: 'DELETE' }),
+
+  // Workstations (Estaciones de Trabajo)
+  getWorkstations: () => fetchJSON<import('./types').Workstation[]>('/workstations'),
+  getWorkstation: (id: string) => fetchJSON<import('./types').Workstation>(`/workstations/${id}`),
+  createWorkstation: (data: Partial<import('./types').Workstation>) =>
+    fetchJSON<import('./types').Workstation>('/workstations', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  updateWorkstation: (id: string, data: Partial<import('./types').Workstation>) =>
+    fetchJSON<import('./types').Workstation>(`/workstations/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  deleteWorkstation: (id: string) =>
+    fetchJSON<{ message: string }>(`/workstations/${id}`, { method: 'DELETE' }),
+  getWorkstationDiagram: (id: string) =>
+    fetchJSON<import('./types').WorkstationDiagramResponse>(`/workstations/${id}/diagram`),
+  assignAssetToWorkstation: (workstationId: string, data: { asset_id: string; notes?: string }) =>
+    fetchJSON<Asset>(`/workstations/${workstationId}/assign`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+  unassignAssetFromWorkstation: (workstationId: string, data: { asset_id: string; notes?: string }) =>
+    fetchJSON<Asset>(`/workstations/${workstationId}/unassign`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
 };

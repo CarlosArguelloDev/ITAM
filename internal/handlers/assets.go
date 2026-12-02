@@ -26,21 +26,23 @@ func (h *AppHandler) ListAssets(w http.ResponseWriter, r *http.Request) {
 	query := `
 		SELECT a.id, a.asset_tag, a.serial_number, a.category, a.brand, a.model, a.status,
 		       a.assigned_to_user_id, u.full_name AS assigned_to_name,
+		       a.assigned_to_workstation_id, w.name AS assigned_to_workstation_name,
 		       a.parent_asset_id, p.asset_tag AS parent_asset_tag,
 		       a.location, COALESCE(a.department, '') AS department,
 		       COALESCE(a.ip_address, '') AS ip_address, COALESCE(a.mac_address, '') AS mac_address,
 		       a.specs, a.warranty_expiry, a.last_audited_at, a.created_at
 		FROM assets a
 		LEFT JOIN users u ON a.assigned_to_user_id = u.id
+		LEFT JOIN workstations w ON a.assigned_to_workstation_id = w.id
 		LEFT JOIN assets p ON a.parent_asset_id = p.id
 		WHERE 1=1
 	`
 	args := []interface{}{}
 
 	if search != "" {
-		query += " AND (a.asset_tag LIKE ? OR a.serial_number LIKE ? OR a.brand LIKE ? OR a.model LIKE ? OR a.ip_address LIKE ? OR a.mac_address LIKE ?)"
+		query += " AND (a.asset_tag LIKE ? OR a.serial_number LIKE ? OR a.brand LIKE ? OR a.model LIKE ? OR a.ip_address LIKE ? OR a.mac_address LIKE ? OR w.name LIKE ? OR w.code LIKE ?)"
 		pattern := "%" + search + "%"
-		args = append(args, pattern, pattern, pattern, pattern, pattern, pattern)
+		args = append(args, pattern, pattern, pattern, pattern, pattern, pattern, pattern, pattern)
 	}
 
 	if category != "" {
@@ -85,6 +87,7 @@ func (h *AppHandler) ListAssets(w http.ResponseWriter, r *http.Request) {
 		if err := rows.Scan(
 			&a.ID, &a.AssetTag, &a.SerialNumber, &a.Category, &a.Brand, &a.Model, &a.Status,
 			&a.AssignedToUserID, &a.AssignedToName,
+			&a.AssignedToWorkstationID, &a.AssignedToWorkstationName,
 			&a.ParentAssetID, &a.ParentAssetTag,
 			&a.Location, &a.Department, &a.IPAddress, &a.MACAddress, &specsStr, &a.WarrantyExpiry, &lastAuditedStr, &a.CreatedAt,
 		); err != nil {
@@ -115,12 +118,14 @@ func (h *AppHandler) getAssetByIDOrTag(w http.ResponseWriter, whereClause string
 	query := fmt.Sprintf(`
 		SELECT a.id, a.asset_tag, a.serial_number, a.category, a.brand, a.model, a.status,
 		       a.assigned_to_user_id, u.full_name AS assigned_to_name,
+		       a.assigned_to_workstation_id, w.name AS assigned_to_workstation_name,
 		       a.parent_asset_id, p.asset_tag AS parent_asset_tag,
 		       a.location, COALESCE(a.department, '') AS department,
 		       COALESCE(a.ip_address, '') AS ip_address, COALESCE(a.mac_address, '') AS mac_address,
 		       a.specs, a.warranty_expiry, a.last_audited_at, a.created_at
 		FROM assets a
 		LEFT JOIN users u ON a.assigned_to_user_id = u.id
+		LEFT JOIN workstations w ON a.assigned_to_workstation_id = w.id
 		LEFT JOIN assets p ON a.parent_asset_id = p.id
 		WHERE %s
 	`, whereClause)
@@ -131,6 +136,7 @@ func (h *AppHandler) getAssetByIDOrTag(w http.ResponseWriter, whereClause string
 	err := h.DB.QueryRow(query, params...).Scan(
 		&a.ID, &a.AssetTag, &a.SerialNumber, &a.Category, &a.Brand, &a.Model, &a.Status,
 		&a.AssignedToUserID, &a.AssignedToName,
+		&a.AssignedToWorkstationID, &a.AssignedToWorkstationName,
 		&a.ParentAssetID, &a.ParentAssetTag,
 		&a.Location, &a.Department, &a.IPAddress, &a.MACAddress, &specsStr, &a.WarrantyExpiry, &lastAuditedStr, &a.CreatedAt,
 	)
@@ -172,6 +178,7 @@ var categoryTagCodes = map[string]string{
 	"LAPTOP":               "N",
 	"MONITOR":              "M",
 	"DOCKING":              "DS",
+	"PC":                   "",
 	"WORKSTATION":          "",
 	"AUDIFONOS":            "H",
 	"TELEFONO":             "C",
@@ -271,11 +278,23 @@ func (h *AppHandler) CreateAsset(w http.ResponseWriter, r *http.Request) {
 
 	newID := "ast-" + uuid.New().String()[:8]
 
-	// Si el activo tiene un usuario asignado, sincronizar departamento automáticamente con el del usuario
+	// Asignación mutuamente excluyente: Colaborador o Workstation
 	if req.AssignedToUserID != nil && *req.AssignedToUserID != "" {
+		req.AssignedToWorkstationID = nil
 		var userDept string
 		if err := h.DB.QueryRow("SELECT department FROM users WHERE id = ?", *req.AssignedToUserID).Scan(&userDept); err == nil && userDept != "" {
 			req.Department = userDept
+		}
+	} else if req.AssignedToWorkstationID != nil && *req.AssignedToWorkstationID != "" {
+		req.AssignedToUserID = nil
+		var wsDept, wsLoc string
+		if err := h.DB.QueryRow("SELECT department, location FROM workstations WHERE id = ?", *req.AssignedToWorkstationID).Scan(&wsDept, &wsLoc); err == nil {
+			if wsDept != "" {
+				req.Department = wsDept
+			}
+			if wsLoc != "" {
+				req.Location = wsLoc
+			}
 		}
 	}
 
@@ -288,10 +307,10 @@ func (h *AppHandler) CreateAsset(w http.ResponseWriter, r *http.Request) {
 
 	_, err = tx.Exec(`
 		INSERT INTO assets (id, asset_tag, serial_number, category, brand, model, status,
-		                    assigned_to_user_id, parent_asset_id, location, department, ip_address, mac_address, specs, warranty_expiry)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+		                    assigned_to_user_id, assigned_to_workstation_id, parent_asset_id, location, department, ip_address, mac_address, specs, warranty_expiry)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`, newID, req.AssetTag, req.SerialNumber, req.Category, req.Brand, req.Model, req.Status,
-		req.AssignedToUserID, req.ParentAssetID, req.Location, req.Department,
+		req.AssignedToUserID, req.AssignedToWorkstationID, req.ParentAssetID, req.Location, req.Department,
 		strings.TrimSpace(req.IPAddress), strings.ToUpper(strings.TrimSpace(req.MACAddress)),
 		string(req.Specs), req.WarrantyExpiry)
 
@@ -341,11 +360,23 @@ func (h *AppHandler) UpdateAsset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Si el activo tiene un usuario asignado, sincronizar departamento automáticamente con el del usuario
+	// Asignación mutuamente excluyente: Colaborador o Workstation
 	if req.AssignedToUserID != nil && *req.AssignedToUserID != "" {
+		req.AssignedToWorkstationID = nil
 		var userDept string
 		if err := h.DB.QueryRow("SELECT department FROM users WHERE id = ?", *req.AssignedToUserID).Scan(&userDept); err == nil && userDept != "" {
 			req.Department = userDept
+		}
+	} else if req.AssignedToWorkstationID != nil && *req.AssignedToWorkstationID != "" {
+		req.AssignedToUserID = nil
+		var wsDept, wsLoc string
+		if err := h.DB.QueryRow("SELECT department, location FROM workstations WHERE id = ?", *req.AssignedToWorkstationID).Scan(&wsDept, &wsLoc); err == nil {
+			if wsDept != "" {
+				req.Department = wsDept
+			}
+			if wsLoc != "" {
+				req.Location = wsLoc
+			}
 		}
 	}
 
@@ -359,11 +390,11 @@ func (h *AppHandler) UpdateAsset(w http.ResponseWriter, r *http.Request) {
 	_, err = tx.Exec(`
 		UPDATE assets
 		SET asset_tag = ?, serial_number = ?, category = ?, brand = ?, model = ?,
-		    status = ?, assigned_to_user_id = ?, parent_asset_id = ?, location = ?,
+		    status = ?, assigned_to_user_id = ?, assigned_to_workstation_id = ?, parent_asset_id = ?, location = ?,
 		    department = ?, ip_address = ?, mac_address = ?, specs = ?, warranty_expiry = ?
 		WHERE id = ?
 	`, req.AssetTag, req.SerialNumber, req.Category, req.Brand, req.Model,
-		req.Status, req.AssignedToUserID, req.ParentAssetID, req.Location,
+		req.Status, req.AssignedToUserID, req.AssignedToWorkstationID, req.ParentAssetID, req.Location,
 		req.Department, strings.TrimSpace(req.IPAddress), strings.ToUpper(strings.TrimSpace(req.MACAddress)),
 		string(req.Specs), req.WarrantyExpiry, id)
 
@@ -500,7 +531,7 @@ func (h *AppHandler) AssignAsset(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	isPC := category == "LAPTOP" || category == "WORKSTATION"
+	isPC := category == "LAPTOP" || category == "PC" || category == "WORKSTATION"
 	isCompPeripheral := category == "MONITOR" || category == "DOCKING" || category == "AUDIFONOS" ||
 		category == "TECLADO" || category == "MOUSE" || category == "ADAPTADOR DE RED" || category == "QUEMADOR DE CD"
 
@@ -509,7 +540,7 @@ func (h *AppHandler) AssignAsset(w http.ResponseWriter, r *http.Request) {
 		var pcID string
 		err := h.DB.QueryRow(`
 			SELECT id FROM assets 
-			WHERE assigned_to_user_id = ? AND category IN ('LAPTOP', 'WORKSTATION') AND status = 'ASSIGNED' 
+			WHERE assigned_to_user_id = ? AND category IN ('LAPTOP', 'PC', 'WORKSTATION') AND status = 'ASSIGNED' 
 			ORDER BY CASE WHEN category = 'LAPTOP' THEN 1 ELSE 2 END 
 			LIMIT 1
 		`, req.UserID).Scan(&pcID)
@@ -540,13 +571,13 @@ func (h *AppHandler) AssignAsset(w http.ResponseWriter, r *http.Request) {
 	if userDept != "" {
 		_, err = tx.Exec(`
 			UPDATE assets
-			SET status = 'ASSIGNED', assigned_to_user_id = ?, parent_asset_id = ?, location = ?, department = ?
+			SET status = 'ASSIGNED', assigned_to_user_id = ?, assigned_to_workstation_id = NULL, parent_asset_id = ?, location = ?, department = ?
 			WHERE id = ?
 		`, req.UserID, req.ParentAssetID, req.Location, userDept, req.AssetID)
 	} else {
 		_, err = tx.Exec(`
 			UPDATE assets
-			SET status = 'ASSIGNED', assigned_to_user_id = ?, parent_asset_id = ?, location = ?
+			SET status = 'ASSIGNED', assigned_to_user_id = ?, assigned_to_workstation_id = NULL, parent_asset_id = ?, location = ?
 			WHERE id = ?
 		`, req.UserID, req.ParentAssetID, req.Location, req.AssetID)
 	}
@@ -632,7 +663,7 @@ func (h *AppHandler) UnassignAsset(w http.ResponseWriter, r *http.Request) {
 	// Desasignar activo y liberar hijos si tenía
 	_, err = tx.Exec(`
 		UPDATE assets
-		SET status = ?, assigned_to_user_id = NULL, parent_asset_id = NULL, location = ?
+		SET status = ?, assigned_to_user_id = NULL, assigned_to_workstation_id = NULL, parent_asset_id = NULL, location = ?
 		WHERE id = ?
 	`, req.NextStatus, req.Location, req.AssetID)
 	if err != nil {
@@ -754,13 +785,13 @@ func (h *AppHandler) SwapAsset(w http.ResponseWriter, r *http.Request) {
 	if userDept != "" {
 		_, err = tx.Exec(`
 			UPDATE assets
-			SET status = 'ASSIGNED', assigned_to_user_id = ?, location = ?, department = ?, parent_asset_id = NULL
+			SET status = 'ASSIGNED', assigned_to_user_id = ?, assigned_to_workstation_id = NULL, location = ?, department = ?, parent_asset_id = NULL
 			WHERE id = ?
 		`, req.UserID, userLocation, userDept, req.NewAssetID)
 	} else {
 		_, err = tx.Exec(`
 			UPDATE assets
-			SET status = 'ASSIGNED', assigned_to_user_id = ?, location = ?, parent_asset_id = NULL
+			SET status = 'ASSIGNED', assigned_to_user_id = ?, assigned_to_workstation_id = NULL, location = ?, parent_asset_id = NULL
 			WHERE id = ?
 		`, req.UserID, userLocation, req.NewAssetID)
 	}

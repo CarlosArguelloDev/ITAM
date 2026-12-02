@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { X, Save, AlertCircle, RefreshCw } from 'lucide-react';
-import { Asset, AssetCategory, AssetStatus, User, LocationType, Department } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { X, Save, AlertCircle, RefreshCw, Search } from 'lucide-react';
+import { Asset, AssetCategory, AssetStatus, User, Workstation, LocationType, Department } from '../types';
 import { api } from '../api';
 
 const CATEGORY_OPTIONS: { value: AssetCategory; label: string }[] = [
   { value: 'LAPTOP', label: 'Laptop / Portátil' },
   { value: 'MONITOR', label: 'Monitor' },
   { value: 'DOCKING', label: 'Docking Station' },
-  { value: 'WORKSTATION', label: 'Workstation / Desktop' },
+  { value: 'PC', label: 'PC / Desktop' },
   { value: 'AUDIFONOS', label: 'Audífonos / Headset' },
   { value: 'TELEFONO', label: 'Teléfono Móvil' },
   { value: 'TELEFONO FIJO', label: 'Teléfono Fijo' },
@@ -64,7 +64,11 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
   const [location, setLocation] = useState<LocationType>('OPM');
   const [department, setDepartment] = useState('');
   const [departments, setDepartments] = useState<Department[]>([]);
+  const [workstations, setWorkstations] = useState<Workstation[]>([]);
   const [assignedToUserId, setAssignedToUserId] = useState('');
+  const [assignedToWorkstationId, setAssignedToWorkstationId] = useState('');
+  const [assigneeTypeFilter, setAssigneeTypeFilter] = useState<'ALL' | 'USER' | 'WORKSTATION'>('ALL');
+  const [assigneeSearch, setAssigneeSearch] = useState('');
   const [parentAssetId, setParentAssetId] = useState('');
   const [warrantyExpiry, setWarrantyExpiry] = useState('');
   const [ipAddress, setIpAddress] = useState('');
@@ -98,6 +102,7 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
 
   useEffect(() => {
     api.getDepartments().then(setDepartments).catch(() => {});
+    api.getWorkstations().then(setWorkstations).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -111,6 +116,12 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
       setLocation((assetToEdit.location as LocationType) || 'OPM');
       setDepartment(assetToEdit.department || '');
       setAssignedToUserId(assetToEdit.assigned_to_user_id || '');
+      setAssignedToWorkstationId(assetToEdit.assigned_to_workstation_id || '');
+      if (assetToEdit.assigned_to_workstation_id) {
+        setAssigneeTypeFilter('WORKSTATION');
+      } else if (assetToEdit.assigned_to_user_id) {
+        setAssigneeTypeFilter('USER');
+      }
       setParentAssetId(assetToEdit.parent_asset_id || '');
       setWarrantyExpiry(assetToEdit.warranty_expiry || '');
       setIpAddress(assetToEdit.ip_address || '');
@@ -203,6 +214,7 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
         location,
         department: department.trim(),
         assigned_to_user_id: assignedToUserId ? assignedToUserId : undefined,
+        assigned_to_workstation_id: assignedToWorkstationId ? assignedToWorkstationId : undefined,
         parent_asset_id: parentAssetId ? parentAssetId : undefined,
         ip_address: ipAddress.trim(),
         mac_address: macAddress.trim().toUpperCase(),
@@ -224,6 +236,68 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
       setSaving(false);
     }
   };
+
+  const filteredAssigneeOptions = useMemo(() => {
+    const q = assigneeSearch.trim().toLowerCase();
+    const userItems =
+      assigneeTypeFilter === 'WORKSTATION'
+        ? []
+        : users
+            .filter((u) => {
+              if (!q) return true;
+              return (
+                u.full_name.toLowerCase().includes(q) ||
+                u.employee_code.toLowerCase().includes(q) ||
+                (u.department || '').toLowerCase().includes(q)
+              );
+            })
+            .map((u) => ({
+              kind: 'USER' as const,
+              id: u.id,
+              title: u.full_name,
+              subtitle: `${u.employee_code} • ${u.department || 'Sin depto'} • ${u.location}`,
+              department: u.department,
+              location: u.location,
+            }));
+
+    const wsItems =
+      assigneeTypeFilter === 'USER'
+        ? []
+        : workstations
+            .filter((ws) => {
+              if (!q) return true;
+              return (
+                ws.name.toLowerCase().includes(q) ||
+                ws.code.toLowerCase().includes(q) ||
+                (ws.account_name || '').toLowerCase().includes(q) ||
+                (ws.department || '').toLowerCase().includes(q)
+              );
+            })
+            .map((ws) => ({
+              kind: 'WORKSTATION' as const,
+              id: ws.id,
+              title: ws.name,
+              subtitle: `${ws.code}${ws.account_name ? ` • Cuenta: ${ws.account_name}` : ''}${ws.department ? ` • ${ws.department}` : ''} • ${ws.location}`,
+              department: ws.department,
+              location: ws.location,
+            }));
+
+    return [...wsItems, ...userItems];
+  }, [users, workstations, assigneeTypeFilter, assigneeSearch]);
+
+  const selectedAssigneeLabel = useMemo(() => {
+    if (assignedToUserId) {
+      const u = users.find((x) => x.id === assignedToUserId);
+      return u ? { kind: 'Colaborador', title: u.full_name, sub: `${u.employee_code} • ${u.department}` } : null;
+    }
+    if (assignedToWorkstationId) {
+      const ws = workstations.find((x) => x.id === assignedToWorkstationId);
+      return ws
+        ? { kind: 'Workstation', title: ws.name, sub: `${ws.code}${ws.account_name ? ` • ${ws.account_name}` : ''}` }
+        : null;
+    }
+    return null;
+  }, [assignedToUserId, assignedToWorkstationId, users, workstations]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200">
@@ -426,24 +500,144 @@ export const AssetFormModal: React.FC<AssetFormModalProps> = ({
             </div>
           </div>
 
-          {/* Asignación Primaria y Vinculación Satélite */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200">
+          {/* Asignación Primaria (Colaborador o Workstation con búsqueda y filtro) y Vinculación Satélite */}
+          <div className="space-y-3 p-3.5 bg-slate-50 rounded-xl border border-slate-200">
             <div>
-              <label className="font-semibold text-slate-700 block mb-1">
-                Asignado a Colaborador:
-              </label>
-              <select
-                value={assignedToUserId}
-                onChange={(e) => setAssignedToUserId(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800"
-              >
-                <option value="">(Sin asignar - En Stock)</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.full_name} ({u.employee_code}) - {u.department}
-                  </option>
-                ))}
-              </select>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label className="font-semibold text-slate-700">
+                  Asignar a Colaborador o Workstation:
+                </label>
+                <div className="inline-flex bg-white border border-slate-200 p-0.5 rounded-lg text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setAssigneeTypeFilter('ALL')}
+                    className={`px-2.5 py-1 rounded-md font-semibold transition ${
+                      assigneeTypeFilter === 'ALL'
+                        ? 'bg-[#5B4FE9] text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Todos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAssigneeTypeFilter('USER')}
+                    className={`px-2.5 py-1 rounded-md font-semibold transition ${
+                      assigneeTypeFilter === 'USER'
+                        ? 'bg-[#5B4FE9] text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Colaboradores
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAssigneeTypeFilter('WORKSTATION')}
+                    className={`px-2.5 py-1 rounded-md font-semibold transition ${
+                      assigneeTypeFilter === 'WORKSTATION'
+                        ? 'bg-[#5B4FE9] text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    Workstations
+                  </button>
+                </div>
+              </div>
+
+              {selectedAssigneeLabel ? (
+                <div className="flex items-center justify-between gap-2 bg-[#F3F2FF] border border-[#E4E2F8] rounded-xl px-3 py-2 mb-2">
+                  <div className="min-w-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wide text-[#4F46E5] block">
+                      Asignado a {selectedAssigneeLabel.kind}
+                    </span>
+                    <span className="font-bold text-slate-900 block truncate">
+                      {selectedAssigneeLabel.title}
+                    </span>
+                    <span className="text-[11px] text-slate-500 font-mono block truncate">
+                      {selectedAssigneeLabel.sub}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAssignedToUserId('');
+                      setAssignedToWorkstationId('');
+                      if (status === 'ASSIGNED') setStatus('AVAILABLE');
+                    }}
+                    className="shrink-0 text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-200 bg-white transition"
+                  >
+                    Quitar (Stock)
+                  </button>
+                </div>
+              ) : null}
+
+              <div className="relative mb-1.5">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={assigneeSearch}
+                  onChange={(e) => setAssigneeSearch(e.target.value)}
+                  placeholder="Escribe nombre, nómina, código de workstation, cuenta o departamento..."
+                  className="w-full bg-white border border-slate-300 rounded-lg pl-8 pr-7 py-1.5 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5B4FE9]"
+                />
+                {assigneeSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setAssigneeSearch('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <div className="max-h-36 overflow-y-auto bg-white border border-slate-200 rounded-lg divide-y divide-slate-100">
+                {filteredAssigneeOptions.slice(0, 40).map((opt) => {
+                  const isSelected =
+                    (opt.kind === 'USER' && assignedToUserId === opt.id) ||
+                    (opt.kind === 'WORKSTATION' && assignedToWorkstationId === opt.id);
+                  return (
+                    <button
+                      key={`${opt.kind}-${opt.id}`}
+                      type="button"
+                      onClick={() => {
+                        if (opt.kind === 'USER') {
+                          setAssignedToUserId(opt.id);
+                          setAssignedToWorkstationId('');
+                        } else {
+                          setAssignedToWorkstationId(opt.id);
+                          setAssignedToUserId('');
+                        }
+                        if (opt.department) setDepartment(opt.department);
+                        if (opt.location === 'OPM' || opt.location === 'OMEX') setLocation(opt.location);
+                        if (status === 'AVAILABLE') setStatus('ASSIGNED');
+                      }}
+                      className={`w-full text-left px-3 py-1.5 flex items-center justify-between gap-2 text-xs transition ${
+                        isSelected ? 'bg-[#F3F2FF] text-[#4F46E5]' : 'hover:bg-slate-50 text-slate-800'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="font-semibold truncate">{opt.title}</div>
+                        <div className="text-[10px] text-slate-500 font-mono truncate">{opt.subtitle}</div>
+                      </div>
+                      <span
+                        className={`shrink-0 text-[10px] font-bold px-2 py-0.5 rounded border ${
+                          opt.kind === 'WORKSTATION'
+                            ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                            : 'bg-sky-50 text-sky-700 border-sky-200'
+                        }`}
+                      >
+                        {opt.kind === 'WORKSTATION' ? 'Workstation' : 'Colaborador'}
+                      </span>
+                    </button>
+                  );
+                })}
+                {filteredAssigneeOptions.length === 0 && (
+                  <div className="py-3 text-center text-[11px] text-slate-400 italic">
+                    Sin coincidencias para "{assigneeSearch}".
+                  </div>
+                )}
+              </div>
             </div>
 
             <div>

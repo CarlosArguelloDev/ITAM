@@ -99,6 +99,9 @@ func runMigrations(db *sql.DB) error {
 		"ALTER TABLE consumables ADD COLUMN page_yield INTEGER NOT NULL DEFAULT 0;",
 		"ALTER TABLE assets ADD COLUMN ip_address TEXT NOT NULL DEFAULT '';",
 		"ALTER TABLE assets ADD COLUMN mac_address TEXT NOT NULL DEFAULT '';",
+		"UPDATE assets SET category = 'PC' WHERE UPPER(category) = 'WORKSTATION';",
+		"ALTER TABLE assets ADD COLUMN assigned_to_workstation_id TEXT NULLABLE REFERENCES workstations(id) ON DELETE SET NULL;",
+		"CREATE INDEX IF NOT EXISTS idx_assets_assigned_workstation ON assets(assigned_to_workstation_id);",
 	}
 	for _, alter := range alters {
 		_, _ = db.Exec(alter)

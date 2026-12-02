@@ -196,6 +196,18 @@ func main() {
 			m.Put("/{id}", appHandler.UpdateMaintenanceRecord)
 			m.Delete("/{id}", appHandler.DeleteMaintenanceRecord)
 		})
+
+		// Workstations (Estaciones de Trabajo)
+		api.Route("/workstations", func(ws chi.Router) {
+			ws.Get("/", appHandler.ListWorkstations)
+			ws.Post("/", appHandler.CreateWorkstation)
+			ws.Get("/{id}", appHandler.GetWorkstation)
+			ws.Put("/{id}", appHandler.UpdateWorkstation)
+			ws.Delete("/{id}", appHandler.DeleteWorkstation)
+			ws.Get("/{id}/diagram", appHandler.GetWorkstationDiagram)
+			ws.Post("/{id}/assign", appHandler.AssignAssetToWorkstation)
+			ws.Post("/{id}/unassign", appHandler.UnassignAssetFromWorkstation)
+		})
 	})
 	}
 

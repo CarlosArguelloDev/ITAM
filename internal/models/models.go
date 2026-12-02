@@ -85,9 +85,11 @@ type Asset struct {
 	Brand            string          `json:"brand"`
 	Model            string          `json:"model"`
 	Status           string          `json:"status"`
-	AssignedToUserID *string         `json:"assigned_to_user_id,omitempty"`
-	AssignedToName   *string         `json:"assigned_to_name,omitempty"`
-	ParentAssetID    *string         `json:"parent_asset_id,omitempty"`
+	AssignedToUserID        *string         `json:"assigned_to_user_id,omitempty"`
+	AssignedToName          *string         `json:"assigned_to_name,omitempty"`
+	AssignedToWorkstationID *string         `json:"assigned_to_workstation_id,omitempty"`
+	AssignedToWorkstationName *string       `json:"assigned_to_workstation_name,omitempty"`
+	ParentAssetID           *string         `json:"parent_asset_id,omitempty"`
 	ParentAssetTag   *string         `json:"parent_asset_tag,omitempty"`
 	Location         string          `json:"location"`
 	Department       string          `json:"department"`
@@ -227,8 +229,9 @@ type CreateAssetRequest struct {
 	Brand            string          `json:"brand"`
 	Model            string          `json:"model"`
 	Status           string          `json:"status"`
-	AssignedToUserID *string         `json:"assigned_to_user_id"`
-	ParentAssetID    *string         `json:"parent_asset_id"`
+	AssignedToUserID        *string         `json:"assigned_to_user_id"`
+	AssignedToWorkstationID *string         `json:"assigned_to_workstation_id"`
+	ParentAssetID           *string         `json:"parent_asset_id"`
 	Location         string          `json:"location"`
 	Department       string          `json:"department"`
 	IPAddress        string          `json:"ip_address"`
@@ -244,8 +247,9 @@ type UpdateAssetRequest struct {
 	Brand            string          `json:"brand"`
 	Model            string          `json:"model"`
 	Status           string          `json:"status"`
-	AssignedToUserID *string         `json:"assigned_to_user_id"`
-	ParentAssetID    *string         `json:"parent_asset_id"`
+	AssignedToUserID        *string         `json:"assigned_to_user_id"`
+	AssignedToWorkstationID *string         `json:"assigned_to_workstation_id"`
+	ParentAssetID           *string         `json:"parent_asset_id"`
 	Location         string          `json:"location"`
 	Department       string          `json:"department"`
 	IPAddress        string          `json:"ip_address"`
@@ -421,4 +425,51 @@ type MaintenanceRequest struct {
 	CompletionDate   string  `json:"completion_date"`
 	Notes            string  `json:"notes"`
 	SyncAssetStatus  string  `json:"sync_asset_status,omitempty"`
+}
+
+type Workstation struct {
+	ID              string    `json:"id"`
+	Code            string    `json:"code"`
+	Name            string    `json:"name"`
+	AccountName     string    `json:"account_name"`
+	EnrollmentType  string    `json:"enrollment_type"`
+	Department      string    `json:"department"`
+	Location        string    `json:"location"`
+	Notes           string    `json:"notes"`
+	IsActive        bool      `json:"is_active"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
+	AssignedAssets  []Asset   `json:"assigned_assets,omitempty"`
+	AssetsCount     int       `json:"assets_count"`
+	PCsCount        int       `json:"pcs_count"`
+	MonitorsCount   int       `json:"monitors_count"`
+	PeripheralsCount int      `json:"peripherals_count"`
+}
+
+type CreateWorkstationRequest struct {
+	Code           string `json:"code"`
+	Name           string `json:"name"`
+	AccountName    string `json:"account_name"`
+	EnrollmentType string `json:"enrollment_type"`
+	Department     string `json:"department"`
+	Location       string `json:"location"`
+	Notes          string `json:"notes"`
+}
+
+type UpdateWorkstationRequest struct {
+	Code           string `json:"code"`
+	Name           string `json:"name"`
+	AccountName    string `json:"account_name"`
+	EnrollmentType string `json:"enrollment_type"`
+	Department     string `json:"department"`
+	Location       string `json:"location"`
+	Notes          string `json:"notes"`
+	IsActive       bool   `json:"is_active"`
+}
+
+type WorkstationDiagramResponse struct {
+	Workstation Workstation    `json:"workstation"`
+	Nodes       []DiagramNode  `json:"nodes"`
+	Edges       []DiagramEdge  `json:"edges"`
+	Summary     map[string]int `json:"summary"`
 }
