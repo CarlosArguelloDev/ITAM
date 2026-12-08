@@ -18,6 +18,7 @@ import {
   ProjectorScreen,
   BatteryCharging,
   Camera,
+  Radio,
   Package,
 } from '@phosphor-icons/react';
 
@@ -60,6 +61,9 @@ export const HardwareIcon: React.FC<HardwareIconProps> = ({ category, className 
   }
   if (c === 'CAMARA' || c === 'GOPRO') {
     return <Camera weight="duotone" className={`${className} text-slate-700`} />;
+  }
+  if (c === 'RADIO') {
+    return <Radio weight="duotone" className={`${className} text-amber-600`} />;
   }
 
   return <Package weight="duotone" className={`${className} text-slate-500`} />;

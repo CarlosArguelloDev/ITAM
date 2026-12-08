@@ -27,6 +27,7 @@ export type AssetCategory =
   | 'CONTROL TV'
   | 'CONVERTIDOR DE MEDIOS'
   | 'CAMARA'
+  | 'RADIO'
   | 'RACK MOUNT TRAY'
   | 'ADAPTADOR DE RED'
   | 'BOCINA'

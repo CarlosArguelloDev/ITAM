@@ -202,6 +202,7 @@ var categoryTagCodes = map[string]string{
 	"CONTROL TV":           "CTV",
 	"CONVERTIDOR DE MEDIOS": "MC",
 	"CAMARA":               "VC",
+	"RADIO":                "RD",
 	"RACK MOUNT TRAY":      "RK",
 	"ADAPTADOR DE RED":     "AR",
 	"BOCINA":               "SPK",
